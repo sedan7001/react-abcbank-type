@@ -1,140 +1,128 @@
-# 금융 상품 대출 서비스
+# 금융 상품 대출 서비스 💰
 
 이 프로젝트는 **과거 엔터프라이즈 제품에서 직접 겪은 트러블 슈팅 사례를 금융권 프론트엔드 개발 프로젝트로 재구성**한 작업물입니다.
 
-## 프로젝트 실행 방법
+## 프로젝트 실행 방법 🧑🏻‍💻
+
+### CLI
 
 ```sh
 yarn install
 yarn dev
 
 # http://localhost:3000 에서 확인 가능합니다.
+
 ```
 
-### 주요 스크립트
+### Script
 
 | 명령어 | 설명 |
-|--------|------|
-| `yarn dev` | 개발 서버 실행 (MSW 활성화, 포트 3000) |
-| `yarn build` | 프로덕션 빌드 |
-| `yarn start` | 프로덕션 서버 실행 |
-| `yarn type-check` | TypeScript 타입 검사 |
-| `yarn lint` | ESLint 실행 |
-| `yarn format` | Prettier 코드 포맷팅 |
+| --- | --- |
+| `yarn dev` | 개발 서버를 실행해요 (MSW 활성화). |
+| `yarn build` | 프로덕션 빌드를 생성해요. |
+| `yarn type-check` | TypeScript 타입 검사를 실행해요. |
+| `yarn lint` | ESLint를 활용하여 코드컨벤션을 확인해요. |
+| `yarn test:e2e` | Playwright E2E 테스트를 실행해요. |
 
-## 기술 스택
+### E2E 테스트 상세
 
-| 분류 | 기술 |
-|------|------|
-| **Framework** | Next.js 15 |
-| **Language** | TypeScript 5 |
-| **UI** | React 19, Tailwind CSS 4 |
-| **서버 상태 관리** | TanStack React Query 5 |
-| **클라이언트 상태 관리** | Zustand 5 |
-| **HTTP** | Axios |
-| **에러 처리** | react-error-boundary |
-| **Mock** | MSW (Mock Service Worker) 2 |
-| **Lint/Format** | ESLint, Prettier |
-| **패키지 매니저** | Yarn 4 (PnP) |
+* **기본 실행**: `yarn test:e2e`
+* **UI 모드로 실행**: `npx playwright test --ui` (테스트 과정을 시각적으로 확인하며 디버깅할 수 있습니다.)
 
-## 프로젝트 구조
+## 기술 스택 🛠️
+
+* **Core**: Next.js 15, TypeScript 5, React 19
+* **상태관리**: Zustand 5, TanStack Query v5 (React Query)
+* **스타일링**: Tailwind CSS 4
+* **Mocking**: MSW (Mock Service Worker) 2
+* **에러 처리**: react-error-boundary
+* **테스트**: Playwright
+* **HTTP 클라이언트**: Axios
+
+## 프로젝트 구조 📁
 
 ```
 src/
 ├── api/                          # API 클라이언트 및 타입 정의
-│   ├── common/                   #   공통 (axios 인스턴스, 공용 타입)
-│   ├── loan/                     #   대출 API 클라이언트 + Discriminated Union 타입
-│   ├── creditscore/              #   신용점수 API 클라이언트
-│   ├── user/                     #   사용자 API 클라이언트
-│   ├── bankaccount/              #   계좌 API 클라이언트
-│   ├── insurance/                #   보험 API 클라이언트
-│   └── index.ts                  #   통합 export
-├── queries/                      # React Query 설정
-│   ├── queryKeys.ts              #   Query Key Factory
-│   ├── loanQueries.ts            #   Query Options Factory
-│   ├── loanMutations.ts          #   Mutation Hooks (조기상환, 신용점수 갱신)
+│   ├── common/                   # 공통 (axios 인스턴스, 공용 타입)
+│   ├── loan/                     # 대출 API 클라이언트 + Discriminated Union 타입
 │   └── index.ts
+├── queries/                      # React Query 설정 (Key/Options Factory)
+│   ├── queryKeys.ts
+│   ├── loanQueries.ts
+│   └── loanMutations.ts
 ├── stores/                       # Zustand 전역 상태
-│   ├── toastStore.ts             #   토스트 알림 상태 관리
-│   └── index.ts
-├── ui/                           # 공용 UI 컴포넌트
+│   └── toastStore.ts
+├── ui/                           # 공용 UI 컴포넌트 (Design System)
 │   ├── Button.tsx
 │   ├── Card.tsx
-│   ├── ErrorBoundaryFallback.tsx  #   ErrorBoundary 폴백 UI
-│   ├── ErrorMessage.tsx
-│   ├── Layout.tsx
-│   ├── LoadingSpinner.tsx
-│   ├── NavLink.tsx
-│   ├── ToastContainer.tsx        #   Zustand 기반 토스트 UI
-│   └── index.ts
-├── components/                   # 앱 전용 컴포넌트
-│   ├── Layout.tsx                #   네비게이션이 설정된 레이아웃
-│   └── index.ts
-├── mocks/                        # MSW Mock 데이터
-│   ├── handlers.ts               #   API 핸들러 (지연 시뮬레이션 포함)
-│   ├── factories.ts              #   Mock 데이터 팩토리
-│   ├── browser.ts                #   브라우저 worker 설정
-│   ├── server.ts                 #   서버사이드 설정
-│   └── index.ts                  #   초기화 함수
+│   ├── ErrorBoundaryFallback.tsx
+│   └── ToastContainer.tsx
+├── components/                   # 앱 전용 비즈니스 컴포넌트
+│   └── Layout.tsx
+├── mocks/                        # MSW Mock 데이터 및 핸들러
+│   ├── handlers.ts
+│   └── factories.ts
 ├── pages/                        # Next.js Pages Router
-│   ├── _app.tsx                  #   앱 진입점 (QueryClient, ErrorBoundary, MSW, Toast)
-│   ├── index.tsx                 #   대출 목록 페이지
-│   └── loans/[loanId].tsx        #   대출 상세 페이지
-└── styles/
-    ├── theme.css                 #   디자인 토큰 (색상 변수)
-    └── globals.css               #   전역 스타일 (Tailwind 설정)
-public/
-├── logos/                        # 기관 로고 SVG
-└── mockServiceWorker.js          # MSW Service Worker
+│   ├── index.tsx                 # 대출 목록 페이지
+│   └── loans/[loanId].tsx        # 대출 상세 페이지
+└── styles/                       # 전역 스타일 및 테마 설정
+
 ```
 
-## 기존 레거시 시스템의 주요 결함 (과거 사례)
-
-### 1. 전역 선택적 필드(Optional Fields) 정의의 위험성
-- **타입 안전성 상실**: 모든 필드가 `?`(Optional)로 선언되어, 특정 맥락에서 필수 데이터가 누락되어도 컴파일러가 감지하지 못했습니다.
-- **런타임 잠재 에러 증가**: 존재하지 않는 필드에 접근해도 정적 분석 단계에서 경고가 없어, 실행 시점에 `undefined` · `null` 참조 오류가 빈번했습니다.
-- **낮은 개발 생산성**: IDE 자동 완성 시 무관한 수많은 필드가 함께 노출되어, 개발자가 매번 데이터 유효성을 수동으로 확인해야 했습니다.
-
-### 2. 값의 유무에 의존한 암시적 상태 판별
-- **불안정한 분기 로직**: 명확한 식별자(type, status 등) 대신 특정 필드의 존재 여부(Truthy/Falsy)만으로 렌더링 방향을 결정했습니다.
-- **논리적 결함 노출**: `0`이나 빈 문자열(`""`)처럼 비즈니스상 유효한 값이 '데이터 없음'으로 오인되어 의도치 않은 로직이 실행되는 오류가 있었습니다.
-- **확장성 및 유지보수성 저하**: 새로운 유형이 추가될 때마다 복잡한 조건문을 수정해야 했고, 이 과정에서 예측하기 어려운 사이드 이펙트가 발생하곤 했습니다.
-
-## 주요 기능 및 개선 사항
+## 주요 기능 ✨
 
 ### 1. 대출 유형별 맞춤 정보 렌더링
-- 신용대출, 주택담보대출, 전세대출, 자동차대출, 학자금대출 등 다양한 대출 상품에 맞는 고유 정보 표시
+
+* 신용대출, 주택담보대출, 전세대출 등 각 상품 특성에 맞는 전용 필드(담보주소 등) 노출
+* **Discriminated Union** 패턴을 활용한 타입 안전한 데이터 바인딩
 
 ### 2. 컴파일 타임 에러 검출 및 타입 방어
-- TypeScript의 **식별가능한 유니온** 패턴을 적용하여, **런타임 버그**가 발생하기 전에 **컴파일 타임**에 오류를 미리 잡을 수 있도록 했습니다.
-- `??` 및 불필요한 **타입 단언**(`as`, `!`)에 의존하지 않고 각 객체 필드에 안전하게 접근합니다.
 
-### 3. Falsy 이슈 해결 및 안전한 분기 처리
-- 필드의 존재 여부(Truthy/Falsy)가 아닌 구체적인 `loanType` 속성에 따른 `switch` 문 렌더링 도입
-- `creditGrade`가 `""`일 때 등 Falsy 값으로 인해 잘못된 화면으로 빠지는 **런타임 버그**를 해결했습니다.
+* TypeScript 5의 기능을 활용하여 런타임 버그 발생 전 컴파일 단계에서 오류 차단
+* 불필요한 타입 단언(`as`, `!`)을 제거하고 객체 속성에 안전하게 접근
+
+### 3. Falsy 이슈 해결 및 안전한 분기
+
+* Truthy/Falsy 판단이 아닌 명시적 `loanType` 기반의 `switch` 문 처리
+* 빈 문자열(`""`)이나 `0`이 데이터 누락으로 오인되지 않도록 로직 정교화
 
 ### 4. 확장성을 고려한 Exhaustive Check
-- `switch`의 `default` 분기에 `never` 타입 검사를 도입하여 **새로운 대출 유형이 추가 될때** 처리 누락을 막고 컴파일 에러를 유발하도록 설계했습니다.
-- 컴파일 검증과 함께 예상치 못한 런타임 오류 시 화면 깨짐을 방지하는 방어 코드 추가 (`void _exhaustiveCheck; return null;`)
 
-### 5. React Query 심화 적용
-- **Query Key Factory** 패턴으로 쿼리 키를 중앙 관리하여 캐시 무효화 시 계층적 제어 가능
-- **Query Options Factory**로 타입 안전한 쿼리 옵션을 재사용 가능하게 분리
-- **Custom Mutation Hooks**에서 `onSuccess` 콜백으로 관련 쿼리 자동 무효화
-- **QueryErrorResetBoundary**와 ErrorBoundary 연동으로 에러 복구 시 실패한 쿼리 자동 리셋
-- QueryClient 기본 옵션 설정 (`staleTime`, `gcTime`, `retry`, `refetchOnWindowFocus`)
+* `never` 타입을 활용한 전수 검사로 신규 대출 상품 추가 시 처리 누락 방지
+* 처리되지 않은 유형 추가 시 빌드 타임 에러 발생 유도
 
-### 6. 전역 에러 처리 및 토스트 알림
-- **react-error-boundary**로 예상치 못한 렌더링 에러를 전역에서 캐치하고 복구 UI 제공
-- **Zustand** 기반 토스트 스토어로 `alert()` 대신 비침습적 알림 UI 적용 (3초 자동 제거)
+### 5. 고도화된 서버 상태 관리
 
-## 프로젝트를 진행하며 고민한 부분
+* **Query Key Factory**: 계층적 캐시 제어를 위한 키 관리 전략
+* **Query Options Factory**: 타입 안전한 쿼리 옵션 재사용
+* **Mutation Hooks**: 비즈니스 로직별 성공 시 자동 무효화(Invalidation) 적용
+
+### 6. 전역 에러 및 알림 시스템
+
+* **ErrorBoundary**: 선언적 에러 캐치 및 복구 UI 제공
+* **Zustand Toast**: 비침습적 알림 시스템으로 `alert()` 대체
+
+## 프로젝트를 진행하며 고민한 부분 🤔
 
 ### 기반 타입의 불안정성이 야기하는 문제 해결
-- 모든 상품의 고유 필드가 하나의 타입에 `Optional`로 합쳐져 있던 형태는 **유지보수 관점**에서 잘못된 필드 접근을 막아주지 못하는 큰 문제를 야기했습니다. 이를 각 상품별 필수 속성 인터페이스와 리터럴 유니온으로 엄격하게 분리하여 코드의 가독성과 안전성을 끌어올렸습니다.
 
-## 신규 기능 확장에 대응하는 구조적 견고함 확보
-- 빈번한 기능 패치와 상품 확장에 대비하여 새로운 유형 추가 시 기존 뷰가 깨지거나 잘못된 정보가 노출되지 않도록 Exhaustive Check(전수 검사) 패턴을 도입했으며, 이를 통해 개발자가 누락된 로직이나 뷰 업데이트를 컴파일 단계에서 강제로 확인하고 수정하게끔 설계하여 시스템의 안정성을 확보했습니다.
+* 모든 상품의 필드가 `Optional`로 합쳐진 거대 타입을 지양하고, 상품별 필수 속성을 인터페이스로 엄격히 분리하여 가독성과 안전성을 확보했습니다.
 
-### 테스트 신뢰성 향상을 위한 Mock 데이터 환경 개선
-- Mock 환경에서의 일률적인 데이터를 `loanId` 식별자 기반으로 분기하여 테스트 신뢰성을 높였습니다.
+### 신규 기능 확장에 대응하는 구조적 견고함 확보
+
+* 금융 서비스 특성상 빈번한 상품 추가에 대비하여 **Exhaustive Check** 패턴을 도입, 개발자가 누락된 뷰 업데이트를 강제로 확인하게 설계했습니다.
+
+### 테스트 신뢰성 향상을 위한 환경 개선
+
+* MSW를 활용하여 API 지연 시뮬레이션 및 `loanId` 기반 분기 데이터를 구성함으로써 실제 서버 환경과 유사한 테스트 신뢰도를 구축했습니다.
+
+## 개발 상세 내용 📖
+
+1. **레거시 분석**: 과거 엔터프라이즈 제품의 타입 설계 결함 및 런타임 오류 원인 파악
+2. **타입 시스템 설계**: 식별 가능한 유니온 기반의 대출 상품 도메인 모델링
+3. **인프라 구축**: Next.js 15 및 Tailwind CSS 4 기반의 모던 프론트엔드 환경 설정
+4. **Mock API 설계**: MSW 2.0을 이용한 정교한 대출 상품 Mock 데이터 팩토리 구현
+5. **비즈니스 로직 구현**: React Query를 활용한 효율적인 데이터 페칭 및 캐싱 전략 수립
+6. **안정성 강화**: 전역 에러 핸들러 및 런타임 방어 코드 적용
+7. **품질 검증**: Playwright를 이용한 핵심 예약/조회 플로우 E2E 테스트 자동화 완료
